@@ -51,9 +51,15 @@ export function stageShot(name, game) {
     state.hoverUnitId = null;
     state.cursorUnitId = null;
   } else {
-    // 'map' (and anything unknown): the armies mustered, the whole ford in view.
+    // 'map' (and anything unknown): armies advanced to the bridges, danger overlay
+    // on, so every tile the Covenant could strike next turn reads at a glance.
+    game.placeInstant(byName(state, 'Grub'), 8, 2);
+    game.placeInstant(byName(state, 'Snik'), 9, 6);
+    game.placeInstant(byName(state, 'Mira'), 5, 3);
+    game.placeInstant(byName(state, 'Cassian'), 5, 7);
     state.phase = 'player';
-    state.cursor = { x: 6, y: 2 };
+    state.showDanger = true;
+    state.cursor = { x: 7, y: 2 };
     state.hoverUnitId = null;
     state.cursorUnitId = null;
   }

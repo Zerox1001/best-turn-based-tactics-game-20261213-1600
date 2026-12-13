@@ -28,6 +28,7 @@ export function attachInput(canvas, game) {
 
   canvas.addEventListener('pointermove', (e) => {
     const { lx, ly } = toLogical(e);
+    game.setPointer?.(lx, ly);
     game.setHover(logicalToTile(lx, ly));
   });
 
@@ -54,6 +55,8 @@ export function attachInput(canvas, game) {
       game.cancel();
     } else if (e.code === 'KeyE') {
       game.endTurn();
+    } else if (e.code === 'KeyX') {
+      game.toggleDanger?.();
     } else if (e.code === 'Tab') {
       e.preventDefault();
       game.cycleUnit();

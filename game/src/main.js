@@ -34,6 +34,7 @@ export function createGame(canvas, seed = 7) {
     cursor: { x: 6, y: 2 }, hoverUnitId: null, cursorUnitId: null,
     floaters: [], log: [], banner: null, lastStrike: null,
     walk: null, enemyQueue: [], enemyPause: 0, enemyPreview: null, frozen: false,
+    showDanger: false, dangerSet: null, cursorLogical: null,
   };
 
   function reset(newSeed) {
@@ -55,6 +56,9 @@ export function createGame(canvas, seed = 7) {
     state.enemyPause = 0;
     state.enemyPreview = null;
     state.frozen = false;
+    state.showDanger = false;
+    state.dangerSet = null;
+    state.cursorLogical = null;
     logLine(state, 'Dawn at Emberfall Ford. The Covenant is crossing.');
     logLine(state, 'Hold the river line. Defeat every enemy soldier.');
   }
@@ -119,6 +123,7 @@ export function createGame(canvas, seed = 7) {
   }
 
   function enterTargeting(unit) {
+    state.dangerSet = null;
     state.reach = null;
     state.pathPreview = null;
     state.targetSet = targetsFrom(unit);
@@ -145,6 +150,7 @@ export function createGame(canvas, seed = 7) {
     const f = state.forecast;
     if (!f) return;
     const attacker = f.attackerUnit;
+    state.dangerSet = null;
     resolveCombat(state, rng, attacker, f.target);
     finishUnit(attacker);
     checkEnd();
@@ -239,6 +245,7 @@ export function createGame(canvas, seed = 7) {
   function startPlayerPhase() {
     state.turn += 1;
     state.phase = 'player';
+    state.dangerSet = null;
     tickBurns(state, 'player');
     villageMending(state, 'player');
     readyUnits(state, 'player');
@@ -252,6 +259,19 @@ export function createGame(canvas, seed = 7) {
   const game = {
     state,
     viewTransform: () => view,
+
+    setPointer(lx, ly) {
+      state.cursorLogical = { x: lx, y: ly };
+    },
+
+    toggleDanger() {
+      if (state.phase !== 'player') return;
+      state.showDanger = !state.showDanger;
+      state.dangerSet = null;
+      logLine(state, state.showDanger
+        ? 'Danger shown: red tiles are where the Covenant can strike.'
+        : 'Danger hidden.');
+    },
 
     setHover(tile) {
       if (tile) state.cursor = tile;
