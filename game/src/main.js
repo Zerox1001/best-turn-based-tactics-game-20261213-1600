@@ -449,6 +449,7 @@ export function createGame(canvas, seed = 7) {
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('game');
 const game = createGame(canvas, Number(params.get('seed') ?? 7));
+window.__emberfall = game; // handy for drivers, tests and screenshot staging
 const shot = params.get('shot');
 if (shot) {
   stageShot(shot, game);
